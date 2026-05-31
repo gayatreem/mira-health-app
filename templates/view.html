@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8">
+
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Patients</a></li>
+        <li class="breadcrumb-item active">{{ patient.full_name }}</li>
+      </ol>
+    </nav>
+
+    <!-- Patient card -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-body p-4">
+
+        <!-- Header -->
+        <div class="d-flex align-items-center gap-3 mb-4">
+          <div class="avatar-circle avatar-lg">
+            {{ patient.full_name[0].upper() }}
+          </div>
+          <div>
+            <h2 class="h4 fw-bold mb-0">{{ patient.full_name }}</h2>
+            <p class="text-muted mb-0">
+              <i class="bi bi-envelope me-1"></i>{{ patient.email }}
+            </p>
+          </div>
+          <div class="ms-auto d-flex gap-2">
+            <a href="{{ url_for('edit', patient_id=patient.id) }}" class="btn btn-outline-primary">
+              <i class="bi bi-pencil me-1"></i>Edit
+            </a>
+            <form method="POST" action="{{ url_for('delete', patient_id=patient.id) }}"
+                  onsubmit="return confirm('Delete this patient? This cannot be undone.')">
+              <button type="submit" class="btn btn-outline-danger">
+                <i class="bi bi-trash me-1"></i>Delete
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <hr />
+
+        <!-- Personal info -->
+        <h6 class="section-title">Personal Information</h6>
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-md-4">
+            <div class="detail-label">Patient ID</div>
+            <div class="detail-value">#{{ patient.id }}</div>
+          </div>
+          <div class="col-6 col-md-4">
+            <div class="detail-label">Date of Birth</div>
+            <div class="detail-value">{{ patient.dob }}</div>
+          </div>
+          <div class="col-12 col-md-4">
+            <div class="detail-label">Email</div>
+            <div class="detail-value">{{ patient.email }}</div>
+          </div>
+        </div>
+
+        <!-- Blood test results -->
+        <h6 class="section-title">Blood Test Results</h6>
+        <div class="row g-3 mb-4">
+          <div class="col-12 col-md-4">
+            <div class="metric-card">
+              <div class="metric-icon text-primary"><i class="bi bi-droplet-fill"></i></div>
+              <div class="metric-label">Glucose</div>
+              <div class="metric-value">{{ patient.glucose }} <small>mg/dL</small></div>
+              <div class="metric-status
+                {% if patient.glucose > 99 %}status-high
+                {% elif patient.glucose < 70 %}status-low
+                {% else %}status-normal{% endif %}">
+                {% if patient.glucose > 99 %}Above Normal
+                {% elif patient.glucose < 70 %}Below Normal
+                {% else %}Normal{% endif %}
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-md-4">
+            <div class="metric-card">
+              <div class="metric-icon text-danger"><i class="bi bi-activity"></i></div>
+              <div class="metric-label">Haemoglobin</div>
+              <div class="metric-value">{{ patient.haemoglobin }} <small>g/dL</small></div>
+              <div class="metric-status
+                {% if patient.haemoglobin < 12 %}status-low
+                {% elif patient.haemoglobin > 17.5 %}status-high
+                {% else %}status-normal{% endif %}">
+                {% if patient.haemoglobin < 12 %}Below Normal
+                {% elif patient.haemoglobin > 17.5 %}Above Normal
+                {% else %}Normal{% endif %}
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-md-4">
+            <div class="metric-card">
+              <div class="metric-icon text-warning"><i class="bi bi-heart-fill"></i></div>
+              <div class="metric-label">Cholesterol</div>
+              <div class="metric-value">{{ patient.cholesterol }} <small>mg/dL</small></div>
+              <div class="metric-status
+                {% if patient.cholesterol >= 240 %}status-high
+                {% elif patient.cholesterol >= 200 %}status-medium
+                {% else %}status-normal{% endif %}">
+                {% if patient.cholesterol >= 240 %}High
+                {% elif patient.cholesterol >= 200 %}Borderline High
+                {% else %}Desirable{% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Remark -->
+        <h6 class="section-title">
+          <i class="bi bi-robot me-1"></i>AI Health Remark
+        </h6>
+        <div class="remark-box">
+          {{ patient.remarks or 'No remark available.' }}
+        </div>
+
+      </div>
+    </div>
+
+    <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i>Back to Patients
+    </a>
+
+  </div>
+</div>
+
+{% endblock %}
